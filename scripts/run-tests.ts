@@ -2,6 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { validateEnv } from '../src/lib/env';
+import { formatStipend } from '../src/lib/utils';
 import {
   SEED_COUNTRIES,
   SEED_FIELDS,
@@ -26,6 +27,12 @@ function assert(description: string, condition: boolean, details?: string) {
     console.error(`❌ [FAIL] ${description}${details ? `: ${details}` : ''}`);
   }
 }
+
+// Amounts used by the seeded Canadian and Australian scholarships must retain their currency.
+assert('Arabic stipend retains Canadian dollar', formatStipend('CAD $4,166 / month', 'ar') === '4,166 دولار كندي / شهرياً');
+assert('Arabic stipend retains Australian dollar', formatStipend('AUD $2,500 / month', 'ar') === '2,500 دولار أسترالي / شهرياً');
+assert('Arabic stipend still formats US dollars', formatStipend('$1,000 / month', 'ar') === '1,000 دولار / شهرياً');
+assert('English stipend remains unchanged', formatStipend('CAD $4,166 / month', 'en') === 'CAD $4,166 / month');
 
 // -----------------------------------------------------------------------------
 // 1. MIGRATION & SQL HARDENING TESTS

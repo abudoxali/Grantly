@@ -1,5 +1,24 @@
 # Grantly Final Production Launch Status
 
+## 2026-11-16 Arabic stipend currency fix
+Fixed Arabic scholarship stipend formatting so CAD and AUD amounts retain their Canadian or Australian currency instead of being rendered as generic dollars. Local verification: `npm test` passed 64/64 and `npx tsc --noEmit --incremental false` passed. Changes are uncommitted; no deployment or live production verification was performed.
+
+Last verified: 2026-10-20
+Canonical repository: `C:\Users\Abud\Desktop\GitHub\Grantly`
+Remote: `https://github.com/abudoxali/Grantly.git`
+Branch: `main` @ `be27651` (clean, synchronized with origin/main)
+
+---
+
+## 2026-10-20 Verification & Workspace Hygiene
+- **Automated Tests:** `npm test` (`tsx scripts/run-tests.ts`) passed **60/60 tests** (100% green, covering database migrations, security hardening, RLS, route guards, seed integrity, env validator, packaging configs, and Supabase repository fallback regressions).
+- **Production Build:** `npm run build` (Next.js 16.3.8 Turbopack) compiled all 35 static and dynamic pages with 0 errors.
+- **Live Smoke:** `GET /api/health` returned 200, `GET /` returned 307 locale redirect.
+- **Verdict:** **RUNNABLE / COMPLETE CANDIDATE**
+
+---
+
+
 **As of:** October 7, 2026  
 **Repository:** `https://github.com/abudoxali/Grantly.git` (`main`)  
 **Project:** Bilingual global scholarship discovery platform  

@@ -62,10 +62,10 @@ export function formatStipend(
   result = result
     .replace(/€\s*([\d,]+)/g, '$1 يورو')
     .replace(/£\s*([\d,]+)/g, '$1 جنيه إسترليني')
-    .replace(/\$\s*([\d,]+)/g, '$1 دولار')
-    .replace(/¥\s*([\d,]+)/g, '$1 ين ياباني')
     .replace(/CAD\s*\$?\s*([\d,]+)/gi, '$1 دولار كندي')
     .replace(/AUD\s*\$?\s*([\d,]+)/gi, '$1 دولار أسترالي')
+    .replace(/\$\s*([\d,]+)/g, '$1 دولار')
+    .replace(/¥\s*([\d,]+)/g, '$1 ين ياباني')
     .replace(/([\d,]+)\s*KRW/gi, '$1 وون كوري')
     .replace(/([\d,]+)\s*SEK/gi, '$1 كرونة سويدية');
 
