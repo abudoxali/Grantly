@@ -34,9 +34,11 @@ echo "Rolling back to release: $PREVIOUS_RELEASE"
 # Swap symlink atomically
 ln -sfn "$RELEASES_DIR/$PREVIOUS_RELEASE" "$CURRENT_LINK"
 
-# Reload PM2
+# Recreate the PM2 app: "pm2 reload" would keep the failed release's path
 cd "$CURRENT_LINK"
-pm2 reload ecosystem.config.cjs --update-env
+pm2 delete grantly > /dev/null 2>&1 || true
+pm2 start ecosystem.config.cjs --env production
+pm2 save
 
 # Verify previous release health and database readiness
 echo "Verifying health and readiness of rolled-back release..."

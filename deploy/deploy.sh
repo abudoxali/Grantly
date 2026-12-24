@@ -69,14 +69,14 @@ ln -sfn "$SHARED_DIR/logs" "$RELEASE_DIR/logs"
 echo "Switching current release symlink..."
 ln -sfn "$RELEASE_DIR" "$CURRENT_LINK"
 
-# 8. Reload Application via PM2
-echo "Reloading PM2 cluster..."
+# 8. Restart Application via PM2
+# "pm2 reload" keeps the previous release's real path, so the app must be recreated
+# to run the new one (a few seconds of downtime).
+echo "Restarting PM2 cluster..."
 cd "$CURRENT_LINK"
-if pm2 describe grantly > /dev/null 2>&1; then
-    pm2 reload ecosystem.config.cjs --update-env
-else
-    pm2 start ecosystem.config.cjs --env production
-fi
+pm2 delete grantly > /dev/null 2>&1 || true
+pm2 start ecosystem.config.cjs --env production
+pm2 save
 
 # 9. Post-Deployment Verification (Liveness & Database Readiness)
 echo "Verifying service health & readiness..."
