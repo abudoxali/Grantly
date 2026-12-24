@@ -23,7 +23,7 @@ interface AuthContextValue {
     password?: string,
     fullName?: string,
     language?: 'en' | 'ar'
-  ) => Promise<{ error?: string }>;
+  ) => Promise<{ error?: string; needsConfirmation?: boolean }>;
   logout: () => Promise<void>;
   updateUserProfile: (updates: Partial<Profile>) => Promise<{ error?: string }>;
 }
@@ -51,7 +51,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               id: session.user.id,
               email: session.user.email || '',
               full_name: session.user.user_metadata?.full_name || null,
-              role: (session.user.user_metadata?.role as UserRole) || 'user',
+              role: 'user', // user_metadata is user-editable; only the profiles row grants admin
               preferred_language:
                 (session.user.user_metadata?.preferred_language as 'en' | 'ar') || 'en',
               country: null,
@@ -142,7 +142,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             id: data.user.id,
             email: data.user.email || '',
             full_name: data.user.user_metadata?.full_name || null,
-            role: (data.user.user_metadata?.role as UserRole) || 'user',
+            role: 'user',
             preferred_language: 'en',
             country: null,
             degree_level: null,
@@ -222,7 +222,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     password?: string,
     fullName?: string,
     language: 'en' | 'ar' = 'en'
-  ): Promise<{ error?: string }> => {
+  ): Promise<{ error?: string; needsConfirmation?: boolean }> => {
     setIsLoading(true);
 
     if (isSupabaseConfigured && supabase && password) {
@@ -234,7 +234,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             data: {
               full_name: fullName,
               preferred_language: language,
-              role: 'user',
             },
           },
         });
@@ -242,6 +241,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (error) {
           setIsLoading(false);
           return { error: error.message };
+        }
+
+        // No session means Supabase is waiting for email confirmation: not signed in yet.
+        if (data.user && !data.session) {
+          setIsLoading(false);
+          return { needsConfirmation: true };
         }
 
         if (data.user) {

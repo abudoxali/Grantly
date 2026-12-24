@@ -1,5 +1,8 @@
 # Grantly Final Production Launch Status
 
+## 2026-12-24 Security update and cleanup
+Next.js 16.3.8 -> 16.4.6 (critical image-optimisation advisory GHSA-2464-fhr4-w9xw). Sign-up no longer shows a signed-in state while email confirmation is pending; admin audit rows now record the acting admin; removed unreachable pages, two unused components and the stale `src/lib/supabase/schema.sql` (migrations in `supabase/migrations/` are the schema). Local: 65/65 tests, tsc, lint, clean build.
+
 ## 2026-11-16 Arabic stipend currency fix
 Fixed Arabic scholarship stipend formatting so CAD and AUD amounts retain their Canadian or Australian currency instead of being rendered as generic dollars. Local verification: `npm test` passed 64/64 and `npx tsc --noEmit --incremental false` passed. Changes are uncommitted; no deployment or live production verification was performed.
 

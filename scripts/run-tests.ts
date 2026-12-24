@@ -372,6 +372,7 @@ import {
   getGuideBySlug,
   getProfile,
   __setSupabaseClientForTesting,
+  logAdminAudit,
 } from '../src/lib/db/repository';
 
 function createMockSupabase(handlers: Record<string, (query: any) => Promise<any>>) {
@@ -683,6 +684,28 @@ async function captureError(action: () => Promise<unknown>) {
 
   // Restore environment
   (process.env as any).NODE_ENV = prevNodeEnv;
+  __setSupabaseClientForTesting(undefined);
+
+  // Audit entries name the signed-in admin even when the caller passes no actor
+  let auditRow: any = null;
+  __setSupabaseClientForTesting({
+    auth: {
+      getSession: async () => ({
+        data: { session: { user: { id: 'admin-1', email: 'admin@example.com' } } },
+      }),
+    },
+    from: () => ({
+      insert: async (row: any) => {
+        auditRow = row;
+        return { error: null };
+      },
+    }),
+  });
+  await logAdminAudit({ action: 'DELETE', entityType: 'GUIDE', entityId: 'g1' });
+  assert(
+    'admin audit entry records the acting admin',
+    auditRow?.actor_id === 'admin-1' && auditRow?.actor_email === 'admin@example.com'
+  );
   __setSupabaseClientForTesting(undefined);
 
   // -----------------------------------------------------------------------------

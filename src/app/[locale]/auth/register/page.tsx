@@ -20,6 +20,7 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
+  const [confirmSent, setConfirmSent] = React.useState(false);
 
   React.useEffect(() => {
     if (user) {
@@ -50,6 +51,8 @@ export default function RegisterPage() {
     if (res.error) {
       setError(res.error);
       setSubmitting(false);
+    } else if (res.needsConfirmation) {
+      setConfirmSent(true);
     } else {
       router.push(`/${locale}/account/saved`);
     }
@@ -67,6 +70,14 @@ export default function RegisterPage() {
             {t.auth.registerSubtitle}
           </p>
         </div>
+
+        {confirmSent && (
+          <div role="status" className="mb-6 rounded-xl border border-success-border bg-success-soft p-3.5 text-sm text-success-ink">
+            {locale === 'ar'
+              ? 'راجع بريدك الإلكتروني واضغط على رابط التأكيد لإكمال إنشاء الحساب.'
+              : 'Check your email and open the confirmation link to finish creating your account.'}
+          </div>
+        )}
 
         {error && (
           <div role="alert" className="mb-6 flex items-start gap-2 rounded-xl border border-danger-border bg-danger-soft p-3.5 text-sm text-danger-ink">

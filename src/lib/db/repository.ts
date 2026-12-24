@@ -780,13 +780,15 @@ export async function logAdminAudit(params: {
   try {
     const supabase = getSupabase();
     if (isConfigured() && supabase) {
+      // Record who did it even when the caller passes no actor.
+      const session = params.actorId ? null : (await supabase.auth?.getSession())?.data.session;
       await (supabase as any).from('admin_audit_logs').insert({
         action: params.action,
         entity_type: params.entityType,
         entity_id: params.entityId || null,
         metadata: params.metadata || {},
-        actor_email: params.actorEmail || null,
-        actor_id: params.actorId || null,
+        actor_email: params.actorEmail || session?.user.email || null,
+        actor_id: params.actorId || session?.user.id || null,
       });
     }
   } catch {
